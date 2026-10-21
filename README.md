@@ -1,32 +1,63 @@
-# geekroom-effects
+# ascii
 
-Ten 8-second motion-effect clips in Geek Room branding. Each clip is its own Remotion composition with its own synthesized, beat-synced soundtrack (120 BPM, A minor). Each output file is named after its effect.
+> Matrix-style ASCII art logo reveal built with Remotion.
 
-| File | Effect | What happens |
-|---|---|---|
-| `out/mosaic.mp4` | Mosaic | ~5,000 tiles flip in from the centre, shuffle colours, settle into the logo, ripple on the beat, round off into dots and fly away |
-| `out/kinetic-typography.mp4` | Kinetic typography | 13 word cues (slam, stretch, drop, slide, letter-scatter, zoom, echo, counter, 3D spin, stack, split) |
-| `out/glitch.mp4` | Glitch | VHS tearing + RGB split, datamosh strips and blocks, corrupted text, then "signal restored" |
-| `out/particles.mp4` | Particles | 9,000 particles: galaxy, then logo, then explosion, then wordmark |
-| `out/liquid-morph.mp4` | Liquid morph | Gooey metaballs merge, drip into letters, and melt into the crisp mark |
-| `out/halftone.mp4` | Halftone | Noise dots, a scanning reveal, beat ripples, moiré rotation and op-art bands |
-| `out/slit-scan.mp4` | Slit-scan | 36 strips: assemble, sine wave, time-displacement smear, shear |
-| `out/ascii.mp4` | ASCII | Matrix rain locks into an ASCII-art logo, ripples, turns binary, then a typed prompt |
-| `out/3d-flip.mp4` | 3D flip | A 40-panel grid flips through 5 pages in 4 wave patterns |
-| `out/infinite-zoom.mp4` | Infinite zoom | 12 nested levels with a Shepard-tone soundtrack, landing on the logo |
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
+![Remotion](https://img.shields.io/badge/Remotion-4.0-blue?style=flat)
+![React](https://img.shields.io/badge/React-19-61DAFB?style=flat&logo=react&logoColor=black)
 
-## Commands
+## Overview
+
+Characters rain down the screen in the style of the Matrix digital rain, then lock into ASCII art that spells out the Geek Room logo. The rain transitions to binary before a monospace terminal types out `> learn --connect --grow`. Each column has an independent speed and phase driven by a seeded PRNG.
+
+**Output:** `1920 × 1080 · 60 fps · 8 s · stereo WAV audio`
+
+## Effect breakdown
+
+| Beat | Event |
+|------|-------|
+| 0–6  | Character rain — random ASCII, full columns |
+| 6    | Impact — rain freezes, logo columns lock |
+| 6–8  | Logo ASCII art holds |
+| 8–12 | Transition to binary (0/1) rain |
+| 12   | Impact — terminal cursor appears |
+| 12–16| `> learn --connect --grow` types out; outro stab |
+
+## Tech stack
+
+- **[Remotion](https://remotion.dev)** v4 — frame-accurate React video
+- **React 19** + **TypeScript**
+- Canvas glyph renderer — JetBrains Mono, per-cell colour driven by logo mask
+- Seeded PRNG (`mulberry32`) for deterministic column phases
+- Beat-synced timing via `useBeat` context
+- Synthesised audio (`scripts/music.ts`) — no external samples
+
+## Getting started
 
 ```bash
-npm run studio                      # preview / scrub any effect
-bash scripts/render-all.sh          # render all ten → out/<effect>.mp4
-bash scripts/render-all.sh glitch   # render just one (or several) by id
-node scripts/stills.mjs glitch:2,9  # PNG stills at given beats
+npm install
+npm run studio
 ```
 
-## Layout
+## Render
 
-- `src/timeline.ts` holds timing and the effect registry (id = composition = file name).
-- `src/effects/*.tsx` has one file per effect.
-- `src/lib/mask.ts` draws the logo and wordmark to an offscreen canvas. The effects sample it.
-- `scripts/music.ts <id>` writes `public/music-<id>.wav`, a shared groove plus that effect's signature sounds.
+```bash
+bash scripts/render-all.sh
+# output → out/ascii.mp4
+```
+
+## Project structure
+
+```
+src/
+  effects/Ascii.tsx   # rain renderer + logo lock + terminal
+  lib/                # beat context, motion easings, rng
+  timeline.ts
+scripts/
+  music.ts
+  render-all.sh
+```
+
+## License
+
+MIT
